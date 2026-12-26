@@ -21,7 +21,10 @@ executable, `LICENSE`, `README.md` and the Node.js `NODE-LICENSE.txt` notice.
 - **Windows:** the unsigned `4d.exe` is produced on a Windows runner without
   OIDC permission, uploaded as an Actions artifact and passed by artifact ID
   and digest to the centrally pinned reusable workflow in
-  `miyako/4d-windows-signing`. The signed executable is returned as a separate
+  `miyako/4d-windows-signing`. Node's SEA builder appends the application
+  after the signed Node.js PE, invalidating the inherited certificate table;
+  `scripts/clear-pe-certificate-entry.mjs` clears that table and updates the
+  PE checksum before upload. The signed executable is returned as a separate
   artifact and substituted into the release zip. The repository must be listed
   in the central signing policy with the exact workflow ref, event and file
   name.
@@ -56,3 +59,5 @@ gh workflow run release.yml --ref main \
 A normal hosted macOS runner is preferred. If macOS jobs stay queued, a
 dedicated temporary self-hosted runner can be registered with the
 `4d-expo-mac` label; remove it and restore the hosted label after the release.
+The 0.1.0 verification run is recorded in
+[docs/evidence/cli-release-0.1.0.md](evidence/cli-release-0.1.0.md).
