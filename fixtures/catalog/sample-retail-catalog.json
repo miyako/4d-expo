@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0.0",
+  "capturedAt": "2024-01-01T00:00:00.000Z",
+  "server": {
+    "baseUrl": "https://example.invalid",
+    "restPath": "/rest",
+    "version": "20 R8",
+    "build": null
+  },
+  "catalogHash": null,
+  "catalog": {
+    "version": "20 R8",
+    "dataclasses": [
+      {
+        "name": "Departments",
+        "primaryKey": "ID",
+        "attributes": [
+          { "name": "ID", "type": "uuid", "primaryKey": true, "readOnly": true },
+          { "name": "name", "type": "text" },
+          { "name": "budget", "type": "real" }
+        ],
+        "methods": []
+      },
+      {
+        "name": "Employees",
+        "primaryKey": "ID",
+        "attributes": [
+          { "name": "ID", "type": "uuid", "primaryKey": true, "readOnly": true },
+          { "name": "name", "type": "text" },
+          { "name": "active", "type": "boolean" },
+          { "name": "salary", "type": "longint" },
+          { "name": "nationalId", "type": "long64" },
+          { "name": "hiredAt", "type": "date" },
+          { "name": "startTime", "type": "time" },
+          { "name": "photo", "type": "image" },
+          { "name": "resume", "type": "blob" },
+          { "name": "metadata", "type": "object" },
+          { "name": "tags", "type": "collection" },
+          { "name": "department", "type": "relatedEntity", "relatedDataClass": "Departments" },
+          { "name": "fullName", "type": "text", "calculated": true },
+          { "name": "auditStamp", "type": "longint", "readOnly": true }
+        ],
+        "methods": ["bulkCreate", "touch"]
+      },
+      {
+        "name": "Attachments",
+        "primaryKey": "ID",
+        "attributes": [
+          { "name": "ID", "type": "uuid", "primaryKey": true, "readOnly": true },
+          { "name": "fileName", "type": "text" },
+          { "name": "payload", "type": "blob" },
+          { "name": "sizeBytes", "type": "longint" }
+        ],
+        "methods": []
+      }
+    ],
+    "singletons": []
+  }
+}

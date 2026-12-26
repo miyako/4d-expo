@@ -1,0 +1,33 @@
+{
+  "name": "@4d/mobile",
+  "version": "0.1.0",
+  "description": "Primary 4D mobile SDK package (core + offline + Expo runtime + React)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "../core/dist/index.d.ts",
+      "import": "../core/dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@4d/core": "workspace:*",
+    "@4d/expo": "workspace:*",
+    "@4d/offline": "workspace:*",
+    "@4d/react": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "__KEY": "1",
+  "__STAMP": 3,
+  "ID": "1",
+  "name": "Ada Lovelace",
+  "active": true,
+  "salary": 120000,
+  "department": { "__deferred": { "uri": "/rest/Departments(1)" } }
+}

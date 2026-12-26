@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Golden vectors for RestUriBuilder. Query parameter order matches object insertion order; repeated parameter order is significant only where explicitly enabled.",
+  "cases": [
+    {
+      "id": "catalog",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "catalog", "args": [] },
+      "expected": "https://example.4d.com/rest/$catalog"
+    },
+    {
+      "id": "catalog-all",
+      "builder": { "baseUrl": "https://example.4d.com/4d/", "restPath": "/rest/" },
+      "call": { "method": "catalogAll", "args": [] },
+      "expected": "https://example.4d.com/4d/rest/$catalog/$all"
+    },
+    {
+      "id": "data-class",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "dataClass", "args": ["Employees"] },
+      "expected": "https://example.4d.com/rest/Employees"
+    },
+    {
+      "id": "entity-key-encoded-once",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "entity", "args": ["Employees", "abc 123"] },
+      "expected": "https://example.4d.com/rest/Employees(abc%20123)"
+    },
+    {
+      "id": "entity-key-numeric",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "entity", "args": ["Employees", 42] },
+      "expected": "https://example.4d.com/rest/Employees(42)"
+    },
+    {
+      "id": "attribute",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "attribute", "args": ["Employees", "abc 123", "photo"] },
+      "expected": "https://example.4d.com/rest/Employees(abc%20123)/photo"
+    },
+    {
+      "id": "data-class-function",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "dataClassFunction", "args": ["Employees", "bulkCreate"] },
+      "expected": "https://example.4d.com/rest/Employees/bulkCreate"
+    },
+    {
+      "id": "entity-function",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "entityFunction", "args": ["Employees", "1", "touch"] },
+      "expected": "https://example.4d.com/rest/Employees(1)/touch"
+    },
+    {
+      "id": "entity-set",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "entitySet", "args": ["Employees", "abc-123"] },
+      "expected": "https://example.4d.com/rest/Employees/$entityset/abc-123"
+    },
+    {
+      "id": "entity-set-release",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "entitySetRelease", "args": ["Employees"] },
+      "expected": "https://example.4d.com/rest/Employees/$entityset/$release"
+    },
+    {
+      "id": "singleton",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "singleton", "args": ["Settings"] },
+      "expected": "https://example.4d.com/rest/$singleton/Settings"
+    },
+    {
+      "id": "catalog-function",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "catalogFunction", "args": ["authentify"] },
+      "expected": "https://example.4d.com/rest/$catalog/authentify"
+    },
+    {
+      "id": "upload",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "upload", "args": [] },
+      "expected": "https://example.4d.com/rest/$upload"
+    },
+    {
+      "id": "directory-login",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "directoryLogin", "args": [] },
+      "expected": "https://example.4d.com/rest/$directory/login"
+    },
+    {
+      "id": "with-query-single-encoding",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": {
+        "method": "withQuery",
+        "path": "Employees",
+        "params": {
+          "$filter": "active = true",
+          "$top": 5,
+          "$skip": 0,
+          "$expand": "department",
+          "plus": "a+b c"
+        }
+      },
+      "expected": "https://example.4d.com/rest/Employees?$filter=active%20%3D%20true&$top=5&$skip=0&$expand=department&plus=a%2Bb%20c"
+    },
+    {
+      "id": "with-query-repeated-explicit",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": {
+        "method": "withQuery",
+        "path": "Employees",
+        "params": { "$filter": ["active = true", "name = 'Ada'"] },
+        "options": { "repeated": true }
+      },
+      "expected": "https://example.4d.com/rest/Employees?$filter=active%20%3D%20true&$filter=name%20%3D%20'Ada'"
+    },
+    {
+      "id": "with-query-repeated-rejected",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": {
+        "method": "withQuery",
+        "path": "Employees",
+        "params": { "$filter": ["active = true", "name = 'Ada'"] }
+      },
+      "error": { "kind": "validation" }
+    },
+    {
+      "id": "reject-encoded-slash",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "dataClass", "args": ["Employees%2FSecrets"] },
+      "error": { "kind": "validation" }
+    },
+    {
+      "id": "reject-path-traversal",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "dataClass", "args": [".."] },
+      "error": { "kind": "validation" }
+    },
+    {
+      "id": "reject-absolute-segment",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "dataClass", "args": ["https://evil.example/rest"] },
+      "error": { "kind": "validation" }
+    },
+    {
+      "id": "reject-insecure-base-url",
+      "builder": { "baseUrl": "http://example.4d.com", "restPath": "/rest" },
+      "call": { "method": "catalog", "args": [] },
+      "error": { "kind": "validation" }
+    },
+    {
+      "id": "allow-localhost-http",
+      "builder": { "baseUrl": "http://localhost:8080", "restPath": "/rest" },
+      "call": { "method": "catalog", "args": [] },
+      "expected": "http://localhost:8080/rest/$catalog"
+    },
+    {
+      "id": "reject-fragment-in-query",
+      "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
+      "call": {
+        "method": "withQuery",
+        "path": "https://example.4d.com/rest/Employees#frag",
+        "params": { "$top": 5 }
+      },
+      "error": { "kind": "validation" }
+    }
+  ]
+}

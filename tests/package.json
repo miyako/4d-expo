@@ -1,0 +1,27 @@
+{
+  "name": "@4d/test-suite",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@4d/cli": "workspace:*",
+    "@4d/codegen": "workspace:*",
+    "@4d/core": "workspace:*",
+    "@4d/expo": "workspace:*",
+    "@4d/mobile": "workspace:*",
+    "@4d/offline": "workspace:*",
+    "@4d/react": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-test-renderer": "^18.3.0",
+    "react": "^18.3.1",
+    "react-test-renderer": "^18.3.1",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://4d.example/schemas/http-fixture-1.0.0.json",
+  "title": "4D REST HTTP Fixture",
+  "type": "object",
+  "required": ["schemaVersion", "id", "request", "response"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+    "description": { "type": "string" },
+    "request": {
+      "type": "object",
+      "required": ["method", "path"],
+      "properties": {
+        "method": { "type": "string", "enum": ["GET", "POST", "PATCH", "PUT", "DELETE"] },
+        "path": { "type": "string", "pattern": "^/" },
+        "query": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              { "type": ["string", "number", "boolean"] },
+              { "type": "array", "items": { "type": "string" } }
+            ]
+          }
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "body": {}
+      },
+      "additionalProperties": true
+    },
+    "response": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "headers": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "body": {},
+        "bodyFile": { "type": "string" },
+        "bodySha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      },
+      "additionalProperties": true
+    },
+    "assertions": {
+      "type": "object",
+      "properties": {
+        "redactHeaders": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "matchQueryOrder": { "type": "boolean" },
+        "decoding": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "compatibility": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "min4DVersion": { "type": ["string", "null"] },
+        "max4DVersion": { "type": ["string", "null"] },
+        "status": {
+          "type": "string",
+          "enum": ["provisional", "verified", "divergent", "unsupported"]
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

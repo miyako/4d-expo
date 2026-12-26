@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": 2016,
+    "message": "The stamp of the entity has changed",
+    "componentSignature": "dbmg",
+    "errCode": 2016
+  }
+}

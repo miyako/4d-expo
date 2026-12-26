@@ -1,0 +1,23 @@
+{
+  "name": "@4d/offline",
+  "version": "0.1.0",
+  "description": "Offline read cache, durable outbox and sync engine for 4D clients",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@4d/core": "workspace:*"
+  }
+}

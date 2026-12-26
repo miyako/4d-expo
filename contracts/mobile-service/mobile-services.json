@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Optional server-side mobile extension contract for workflows without a standard 4D REST equivalent. Functions are declared here and must be allowlisted by the application.",
+  "services": [
+    {
+      "name": "mobileCapabilities",
+      "method": "POST",
+      "path": "/rest/$catalog/mobileCapabilities",
+      "auth": "session",
+      "queueSafe": false,
+      "description": "Reports which optional mobile extension endpoints are available on this deployment.",
+      "requestBody": { "type": "array", "items": {} },
+      "responseBody": {
+        "type": "object",
+        "required": ["result"],
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": ["apiVersion", "features"],
+            "properties": {
+              "apiVersion": { "type": "string" },
+              "features": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "pushMobileMutations",
+      "method": "POST",
+      "path": "/rest/$catalog/pushMobileMutations",
+      "auth": "session",
+      "queueSafe": false,
+      "description": "Deduplicated mutation push. The mutationId must be unique per application installation.",
+      "requestBody": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["mutations"],
+          "properties": {
+            "mutations": { "type": "array" }
+          }
+        }
+      },
+      "responseBody": {
+        "type": "object",
+        "required": ["result"],
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": ["accepted"],
+            "properties": {
+              "accepted": { "type": "array" },
+              "conflicts": { "type": "array" },
+              "errors": { "type": "array" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "pullMobileChanges",
+      "method": "POST",
+      "path": "/rest/$catalog/pullMobileChanges",
+      "auth": "session",
+      "queueSafe": false,
+      "description": "Delta pull over an explicitly maintained change feed/tombstone mechanism. Do not substitute the prototype GlobalStamp approach without verification.",
+      "requestBody": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "cursor": {},
+            "limit": { "type": "integer", "minimum": 1 }
+          }
+        }
+      },
+      "responseBody": {
+        "type": "object",
+        "required": ["result"],
+        "properties": {
+          "result": {
+            "type": "object",
+            "required": ["cursor", "changes", "tombstones", "hasMore"],
+            "properties": {
+              "cursor": {},
+              "changes": { "type": "array" },
+              "tombstones": { "type": "array" },
+              "hasMore": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

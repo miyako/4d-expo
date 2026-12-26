@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://4d.example/schemas/catalog-fixture-1.0.0.json",
+  "title": "4D Catalog Fixture",
+  "type": "object",
+  "required": ["schemaVersion", "capturedAt", "server", "catalog"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "capturedAt": { "type": "string", "format": "date-time" },
+    "server": {
+      "type": "object",
+      "required": ["baseUrl", "restPath"],
+      "properties": {
+        "baseUrl": { "type": "string", "format": "uri" },
+        "restPath": { "type": "string", "default": "/rest" },
+        "version": { "type": ["string", "null"] },
+        "build": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "catalog": { "type": "object" },
+    "catalogHash": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}

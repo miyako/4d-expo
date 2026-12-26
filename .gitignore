@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+expo-env.d.ts
+.4d-auth.json
+apps/example-expo/.expo/
+apps/example-expo/ios/
+apps/example-expo/android/
+# 4D reference project runtime data
+apps/reference-server/Data/
+apps/reference-server/userPreferences.*/
+apps/reference-server/Project/DerivedData/
+apps/reference-server/WebFolder/

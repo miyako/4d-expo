@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Deterministic disposable seed data for the 4D reference project. Not for production.",
+  "reset": true,
+  "dataclasses": {
+    "Users": [
+      { "ID": "user-admin", "username": "ada", "role": "admin", "active": true },
+      { "ID": "user-staff", "username": "grace", "role": "staff", "active": true }
+    ],
+    "Departments": [
+      { "ID": "dept-sales", "name": "Sales", "__STAMP": 3 },
+      { "ID": "dept-support", "name": "Support", "__STAMP": 1 }
+    ],
+    "Employees": [
+      {
+        "ID": "emp-1",
+        "name": "Ada Lovelace",
+        "email": "ada@example.test",
+        "active": true,
+        "salary": 120000,
+        "hiredAt": "2023-01-15T09:00:00.000Z",
+        "department": "dept-sales",
+        "__STAMP": 4
+      },
+      {
+        "ID": "emp-2",
+        "name": "Grace Hopper",
+        "email": "grace@example.test",
+        "active": true,
+        "salary": 135000,
+        "hiredAt": "2023-03-01T09:00:00.000Z",
+        "department": "dept-support",
+        "__STAMP": 1
+      },
+      {
+        "ID": "emp-3",
+        "name": "Lin Zhou",
+        "email": "lin@example.test",
+        "active": false,
+        "salary": 98000,
+        "hiredAt": "2024-06-20T09:00:00.000Z",
+        "department": "dept-sales",
+        "__STAMP": 2
+      }
+    ],
+    "Tasks": [
+      { "ID": "task-1", "title": "Prepare demo", "employee": "emp-1", "done": false, "__STAMP": 1 },
+      { "ID": "task-2", "title": "Renew license", "employee": "emp-1", "done": true, "__STAMP": 2 }
+    ],
+    "Attachments": [
+      {
+        "ID": "att-1",
+        "employee": "emp-1",
+        "fileName": "sample-image.png",
+        "mimeType": "image/png",
+        "fixturePath": "fixtures/media/sample-image.png",
+        "__STAMP": 1
+      }
+    ],
+    "MobileDevices": [],
+    "MobileMutations": [],
+    "MobileSyncState": [
+      {
+        "ID": "cursor-main",
+        "cursor": 0,
+        "tombstones": [],
+        "__STAMP": 1
+      }
+    ]
+  },
+  "testCases": {
+    "staleStamp": {
+      "dataClass": "Employees",
+      "entityKey": "emp-1",
+      "serverStamp": 4,
+      "clientSendsStamp": 1,
+      "expectedStatus": 409,
+      "expectedKind": "conflict"
+    },
+    "tombstone": {
+      "dataClass": "Tasks",
+      "entityKey": "task-2",
+      "note": "Optional delta feed marks this key deleted; the base CRUD fixture still contains it."
+    },
+    "protectedMedia": {
+      "path": "fixtures/media/sample-image.png",
+      "sha256": "497790947d4666760ce38f3c00e852c71fdb66cae849bae8e9ede352719e1581"
+    }
+  }
+}

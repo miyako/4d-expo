@@ -1,0 +1,9 @@
+{
+  "__DATACLASS": "Employees",
+  "__ENTITYSET": "es-1",
+  "__SENTINEL": 1,
+  "count": 1,
+  "data": [
+    { "__KEY": "1", "__STAMP": 3, "ID": "1", "name": "Ada Lovelace", "active": true }
+  ]
+}

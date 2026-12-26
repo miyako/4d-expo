@@ -1,0 +1,15 @@
+{
+  "version": "20 R8",
+  "dataclasses": [
+    {
+      "name": "Employees",
+      "primaryKey": "ID",
+      "attributes": [
+        { "name": "ID", "type": "uuid", "primaryKey": true, "readOnly": true },
+        { "name": "name", "type": "text" }
+      ],
+      "methods": []
+    }
+  ],
+  "singletons": []
+}

@@ -1,0 +1,37 @@
+# Acceptance evidence: 4D Server 21.2 build 100711
+# Date: 2026-12-26 (Asia/Tokyo)
+# Project: apps/reference-server
+# Command: pnpm probe:real
+# Endpoint: http://127.0.0.1:28080/rest
+# Result: exit 0, REAL_4D_PROBE_OK
+
+
+> 4d-expo@0.1.0 probe:real /Users/miyako/Desktop/4d-expo
+> node scripts/probe-real-fourd.mjs
+
+initial {"status":"uninitialized","serverId":"real-4d-reference"}
+login {"status":"authenticated","serverId":"real-4d-reference","userId":"1","username":"admin","privilege":"admin","authenticatedAt":"2026-12-26T08:27:36.214Z","lastValidatedAt":"2026-12-26T08:27:36.214Z"}
+catalog {"dataClasses":4,"names":["Employees","Departments","Users","MobileMutations"]}
+catalog-all {"rawKeys":["__UNIQID","__BASEID","__NAME","properties","methods","dataClasses"]}
+query {"count":2,"names":["Ada Lovelace","Grace Hopper"]}
+create {"key":"7","stamp":5}
+update {"name":"Real SDK Updated","stamp":6}
+stale {"kind":"conflict","status":400,"serverCode":1263}
+get {"name":"Real SDK Updated","stamp":6}
+atomic-update {"responseLastKey":"9","responseLastName":"Batch B Updated","firstRowName":"Batch A Updated","secondRowName":"Batch B Updated"}
+atomic-rollback {"failure":{"kind":"conflict","status":400},"nameAfterFailure":"Batch A Updated","stampAfterFailure":5}
+datastore-function {"apiVersion":"1.0.0","features":["mobileCapabilities","pushMobileMutations","pullMobileChanges"]}
+mobile-push-pull {"pushed":{"accepted":[{"mutationId":"probe-mutation-1"}],"conflicts":[],"errors":[]},"pushedAgain":{"accepted":[{"mutationId":"probe-mutation-1"}],"conflicts":[],"errors":[]},"pulled":{"cursor":null,"changes":[],"tombstones":[],"hasMore":false}}
+dataclass-function {"array":false,"count":3,"names":["Ada Lovelace","Grace Hopper","Real SDK Updated"]}
+entity-function {"name":"Real SDK Updated"}
+entityset-id "/rest/Employees/$entityset/6B567FC5D7A44C2E9DA0CAB691BE2CFA"
+entityset-page {"count":3,"names":["Ada Lovelace","Grace Hopper"]}
+entityset-release "ok"
+upload {"id":"B1B1A7AC9BC34B979E69E03CA1927130","reference":{"ID":"B1B1A7AC9BC34B979E69E03CA1927130"}}
+picture-attached {"deferred":"/rest/Employees[7]/photo?$imageformat=best&$version=7&$expand=photo","stamp":7}
+picture-download {"uri":"http://127.0.0.1:28080/rest/Employees[7]/photo?$imageformat=best&$version=7&$expand=photo","bytes":68,"pngSignature":true,"imageWidth":1,"imageHeight":1}
+deleted {"kind":"not-found","status":404}
+staff-login {"status":"authenticated","serverId":"real-4d-reference","userId":"2","username":"staff","privilege":"staff","authenticatedAt":"2026-12-26T08:27:36.329Z","lastValidatedAt":"2026-12-26T08:27:36.329Z"}
+staff-read {"count":3}
+staff-write-denied {"kind":"authorization","status":401}
+REAL_4D_PROBE_OK

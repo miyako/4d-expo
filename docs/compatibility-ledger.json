@@ -1,0 +1,381 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedBy": "@4d/cli",
+  "statusRule": "verified requires a real 4D Server version/build, platform, transport, and a reproducible fixture or device test record",
+  "features": [
+    {
+      "id": "client.uri-encoding",
+      "area": "URI and protocol",
+      "status": "verified",
+      "testedVersions": [
+        "n/a (pure client)"
+      ],
+      "platforms": [
+        "node"
+      ],
+      "fixture": "contracts/uri-vectors.json",
+      "evidence": [
+        "tests/unit/uri.test.ts"
+      ],
+      "notes": "Golden vectors cover catalog, entities, attributes, entity sets, singletons, uploads, query values, Unicode and rejections. No server is involved."
+    },
+    {
+      "id": "client.error-redaction",
+      "area": "Errors",
+      "status": "verified",
+      "testedVersions": [
+        "n/a (pure client)"
+      ],
+      "platforms": [
+        "node"
+      ],
+      "evidence": [
+        "tests/unit/errors.test.ts",
+        "tests/unit/auth.test.ts"
+      ],
+      "notes": "Serialized errors redact auth headers, cookies and request bodies."
+    },
+    {
+      "id": "client.offline-store",
+      "area": "Offline",
+      "status": "verified",
+      "testedVersions": [
+        "n/a (pure client)"
+      ],
+      "platforms": [
+        "node"
+      ],
+      "evidence": [
+        "tests/unit/offline.test.ts"
+      ],
+      "notes": "Memory and SQL stores, scoped cache, outbox state machine, attachments and conflict retention run in Node. This does not cover platform SQLite locking behavior."
+    },
+    {
+      "id": "client.codegen",
+      "area": "Catalog and codegen",
+      "status": "verified",
+      "testedVersions": [
+        "n/a (pure client)"
+      ],
+      "platforms": [
+        "node"
+      ],
+      "evidence": [
+        "tests/unit/codegen.test.ts"
+      ],
+      "notes": "Deterministic output, unknown type warnings, readonly metadata and manifested cleanup are exercised against the sample catalog fixture."
+    },
+    {
+      "id": "client.react-hooks",
+      "area": "React",
+      "status": "verified",
+      "testedVersions": [
+        "react-test-renderer 18"
+      ],
+      "platforms": [
+        "node"
+      ],
+      "evidence": [
+        "tests/unit/react.test.tsx"
+      ],
+      "notes": "Hook behavior is tested with a fake client. Expo rendering on a device is not covered."
+    },
+    {
+      "id": "protocol.catalog",
+      "area": "Catalog",
+      "status": "verified",
+      "testedVersions": [
+        "4D Server 21.2 build 100711 on macOS"
+      ],
+      "platforms": [
+        "node",
+        "macos"
+      ],
+      "fixture": "fixtures/responses/http-fixtures.jsonl",
+      "evidence": [
+        "tests/protocol/fixtures.test.ts",
+        "tests/integration/fake-server.test.ts",
+        "scripts/probe-real-fourd.mjs"
+      ],
+      "notes": "GET $catalog and $catalog/$all verified against a local 4D Server 21.2 instance; returned Employees, Departments, Users and MobileMutations."
+    },
+    {
+      "id": "protocol.entity-crud",
+      "area": "ORDA data access",
+      "status": "verified",
+      "testedVersions": [
+        "4D Server 21.2 build 100711 on macOS"
+      ],
+      "platforms": [
+        "node",
+        "macos"
+      ],
+      "fixture": "fixtures/responses/http-fixtures.jsonl",
+      "evidence": [
+        "tests/integration/fake-server.test.ts",
+        "scripts/probe-real-fourd.mjs"
+      ],
+      "notes": "Query, create, update, get, delete and not-found responses verified against 4D Server 21.2. Role-restricted writes are ownership-checked by the server."
+    },
+    {
+      "id": "protocol.stale-stamp-conflict",
+      "area": "ORDA data access",
+      "status": "verified",
+      "testedVersions": [
+        "4D Server 21.2 build 100711 on macOS"
+      ],
+      "platforms": [
+        "node",
+        "macos"
+      ],
+      "fixture": "fixtures/responses/error-stale-stamp.json",
+      "evidence": [
+        "tests/protocol/fixtures.test.ts",
+        "tests/integration/fake-server.test.ts",
+        "scripts/probe-real-fourd.mjs"
+      ],
+      "notes": "4D Server 21.2 returns HTTP 400 with __STATUS.statusText \"Stamp has changed\" and errCode 1263 (localized message). The SDK now maps it to conflict using the stable code/status text and verifies atomic rollback."
+    },
+    {
+      "id": "protocol.entity-set",
+      "area": "ORDA data access",
+      "status": "verified",
+      "testedVersions": [
+        "4D Server 21.2 build 100711 on macOS"
+      ],
+      "platforms": [
+        "node",
+        "macos"
+      ],
+      "evidence": [
+        "tests/integration/fake-server.test.ts",
+        "scripts/probe-real-fourd.mjs"
+      ],
+      "notes": "Open and page verified with the class-scoped /rest/<DataClass>/$entityset/<id> URL. This 21.2 build rejects POST /$entityset/$release (404); the SDK falls back to legacy GET ?$method=release, which succeeds."
+    },
+    {
+      "id": "auth.force-login",
+      "area": "Authentication",
+      "status": "verified",
+      "testedVersions": [
+        "4D Server 21.2 build 100711 on macOS"
+      ],
+      "platforms": [
+        "node",
+        "macos"
+      ],
+      "fixture": "fixtures/responses/http-fixtures.jsonl",
+      "evidence": [
+        "tests/integration/fake-server.test.ts",
+        "scripts/probe-real-fourd.mjs"
+      ],
+      "notes": "POST $catalog/authentify with a JSON argument array, session cookie, identity extraction and role establishment verified against 4D Server 21.2. The reference project uses disposable credentials only."
+    },
+    {
+      "id": "auth.directory-login",
+      "area": "Authentication",
+      "status": "provisional",
+      "testedVersions": [],
+      "platforms": [
+        "node"
+      ],
+      "fixture": "fixtures/responses/http-fixtures.jsonl",
+      "evidence": [
+        "tests/unit/auth.test.ts",
+        "tests/protocol/fixtures.test.ts",
+        "tests/integration/fake-server.test.ts"
+      ],
+      "notes": "Directory login headers and Set-Cookie capture are covered locally. Real server cookie flags are unconfirmed."
+    },
+    {
+      "id": "auth.reauth-once",
+      "area": "Authentication",
+      "status": "provisional",
+      "testedVersions": [],
+      "platforms": [
+        "node"
+      ],
+      "evidence": [
+        "tests/unit/auth.test.ts",
+        "tests/integration/fake-server.test.ts"
+      ],
+      "notes": "Only idempotent GET retries after one re-authentication. Writes map 401 to a typed session error. Verified only with a fake transport/server."
+    },
+    {
+      "id": "auth.cookie-persistence-device",
+      "area": "Authentication",
+      "status": "provisional",
+      "testedVersions": [],
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "evidence": [
+        "tests/device/run-manual-checks.mjs"
+      ],
+      "notes": "Manual device script exists but was not run: no iOS/Android device or simulator was available. Expo Go cookie limitations are documented."
+    },
+    {
+      "id": "protocol.media-upload",
+      "area": "Media",
+      "status": "verified",
+      "testedVersions": [
+        "4D Server 21.2 build 100711 on macOS"
+      ],
+      "platforms": [
+        "node",
+        "macos"
+      ],
+      "fixture": "fixtures/media/sample-image.png",
+      "evidence": [
+        "tests/unit/functions-media.test.ts",
+        "scripts/probe-real-fourd.mjs"
+      ],
+      "notes": "Raw picture upload, {ID} reference assignment, deferred image URI and protected PNG download verified against 4D Server 21.2. Binary $upload returned an ID, but the reference project had no BLOB field to confirm assignment. Downloads require an Accept header other than application/json."
+    },
+    {
+      "id": "offline.outbox",
+      "area": "Offline",
+      "status": "verified",
+      "testedVersions": [
+        "n/a (pure client)"
+      ],
+      "platforms": [
+        "node"
+      ],
+      "evidence": [
+        "tests/unit/offline.test.ts",
+        "tests/integration/fake-server.test.ts"
+      ],
+      "notes": "Durable ordering, retry classification, conflict/unknown-outcome handling and scoped replay are tested locally."
+    },
+    {
+      "id": "offline.sync-delta",
+      "area": "Offline sync",
+      "status": "unsupported",
+      "testedVersions": [],
+      "platforms": [
+        "ios",
+        "android",
+        "node"
+      ],
+      "evidence": [],
+      "notes": "Delta pull/tombstones are not assumed to exist on 4D. They are optional through the explicit SyncProvider and mobile-service contract."
+    },
+    {
+      "id": "mobile-services.push-pull",
+      "area": "Mobile service contract",
+      "status": "unsupported",
+      "testedVersions": [],
+      "platforms": [
+        "ios",
+        "android",
+        "node"
+      ],
+      "evidence": [],
+      "notes": "No built-in mobile services are exposed. Applications must implement the versioned contract in contracts/mobile-service. The reference project includes starter endpoints only."
+    },
+    {
+      "id": "device.push-notifications",
+      "area": "Device capabilities",
+      "status": "unsupported",
+      "testedVersions": [],
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "evidence": [],
+      "notes": "Remote push delivery is application/server-specific and outside the SDK runtime."
+    },
+    {
+      "id": "device.camera-location-picker",
+      "area": "Device capabilities",
+      "status": "unsupported",
+      "testedVersions": [],
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "evidence": [],
+      "notes": "Applications capture these via Expo modules and pass resulting files to the media client."
+    },
+    {
+      "id": "expo.runtime-adapters",
+      "area": "Expo integration",
+      "status": "provisional",
+      "testedVersions": [],
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "evidence": [
+        "tests/device/run-manual-checks.mjs"
+      ],
+      "notes": "Adapters compile and expose capability errors; no development build was produced or device-tested in this environment."
+    },
+    {
+      "id": "expo.go-cookie-persistence",
+      "area": "Expo integration",
+      "status": "provisional",
+      "testedVersions": [],
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "evidence": [
+        "tests/device/run-manual-checks.mjs"
+      ],
+      "notes": "Expo Go is not advertised to persist HttpOnly cookies. Use a development build and verify on device."
+    },
+    {
+      "id": "protocol.functions",
+      "area": "Functions",
+      "status": "verified",
+      "testedVersions": [
+        "4D Server 21.2 build 100711 on macOS"
+      ],
+      "platforms": [
+        "node",
+        "macos"
+      ],
+      "fixture": "fixtures/responses/http-fixtures.jsonl",
+      "evidence": [
+        "tests/unit/functions-media.test.ts",
+        "scripts/probe-real-fourd.mjs"
+      ],
+      "notes": "Datastore, dataclass and entity class functions verified against 4D Server 21.2. The starter push/pull datastore functions acknowledge input and return the documented empty page; delta sync is not implemented. Singleton functions are covered only by local tests because the reference project has no singleton."
+    },
+    {
+      "id": "protocol.atomic-batch",
+      "area": "Data writes",
+      "status": "verified",
+      "testedVersions": [
+        "4D Server 21.2 build 100711 on macOS"
+      ],
+      "platforms": [
+        "node",
+        "macos"
+      ],
+      "fixture": "fixtures/responses/http-fixtures.jsonl",
+      "evidence": [
+        "tests/unit/functions-media.test.ts",
+        "scripts/probe-real-fourd.mjs"
+      ],
+      "notes": "4D Server 21.2 batch update with $atomic=true verified: both rows are written, a stale second row yields HTTP 400 and rolls back the first row. 4D returns only the final saved entity, so saveMany returns Entity<T>, not an array."
+    },
+    {
+      "id": "protocol.deferred-relations",
+      "area": "Relations",
+      "status": "provisional",
+      "testedVersions": [],
+      "platforms": [
+        "node"
+      ],
+      "fixture": "fixtures/responses/http-fixtures.jsonl",
+      "evidence": [
+        "tests/unit/functions-media.test.ts"
+      ],
+      "notes": "Deferred relation objects remain untouched unless $expand is requested. The real probe attached a deferred picture, but entity relation expansion was not exercised on 4D."
+    }
+  ]
+}

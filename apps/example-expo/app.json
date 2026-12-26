@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "4D Example",
+    "slug": "fourd-example",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.fourdexp"
+    },
+    "android": {
+      "package": "com.example.fourdexp"
+    }
+  }
+}

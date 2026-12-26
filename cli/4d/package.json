@@ -1,0 +1,22 @@
+{
+  "name": "@4d/cli",
+  "version": "0.1.0",
+  "description": "4d developer CLI for catalog, codegen, doctor, fixtures and compatibility reports",
+  "type": "module",
+  "bin": {
+    "4d": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@4d/codegen": "workspace:*",
+    "@4d/core": "workspace:*",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}

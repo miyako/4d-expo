@@ -1,0 +1,40 @@
+{
+  "name": "@4d/expo",
+  "version": "0.1.0",
+  "description": "Expo runtime adapters for the 4D SDK",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@4d/core": "workspace:*",
+    "@4d/offline": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo": ">=52",
+    "expo-file-system": ">=18",
+    "expo-network": ">=7",
+    "expo-secure-store": ">=14",
+    "expo-sqlite": ">=15",
+    "react-native": ">=0.76"
+  },
+  "peerDependenciesMeta": {
+    "expo": { "optional": true },
+    "expo-file-system": { "optional": true },
+    "expo-network": { "optional": true },
+    "expo-secure-store": { "optional": true },
+    "expo-sqlite": { "optional": true },
+    "react-native": { "optional": true }
+  }
+}
