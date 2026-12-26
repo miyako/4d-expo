@@ -69,8 +69,9 @@ jobs:
           node-version: 26.13.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm --filter @4d/test-suite run test
 
   macos:
     needs: [authorize, test]
@@ -86,6 +87,7 @@ jobs:
           node-version: 26.13.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - name: Build universal standalone CLI
         run: node scripts/build-cli-binaries.mjs darwin-universal
       - name: Sign, notarize and package
@@ -185,6 +187,7 @@ jobs:
           node-version: 26.13.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - name: Build standalone CLI
         run: node scripts/build-cli-binaries.mjs windows-x64
       - name: Smoke test Windows executable
@@ -228,6 +231,7 @@ jobs:
           node-version: 26.13.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       - name: Build standalone CLI
         run: node scripts/build-cli-binaries.mjs linux-${{ matrix.arch }}
       - name: Smoke test x64 executable
