@@ -1,0 +1,7 @@
+# Keep fixture bytes identical on Windows so SHA-256 assertions pass.
+*.bin binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
