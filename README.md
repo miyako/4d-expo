@@ -195,7 +195,8 @@ contained `bodyFile` paths and body hashes.
 
 ## Downloadable CLI
 
-The release workflow produces standalone `4d` executables:
+The [v0.1.0 release](https://github.com/miyako/4d-expo/releases/tag/v0.1.0)
+contains standalone `4d` executables:
 
 - Windows x64: `4d-cli-<version>-windows-x64.zip`
 - macOS universal: `4d-cli-<version>-macos-universal.zip`
@@ -207,7 +208,7 @@ separate Node.js installation. Windows artifacts are signed through the central
 and notarized with Apple's notary service. See
 [docs/release.md](docs/release.md) for build and verification details and
 [docs/evidence/cli-release-0.1.0.md](docs/evidence/cli-release-0.1.0.md) for
-the verified 0.1.0 workflow run.
+the published 0.1.0 verification run.
 
 ## What is deliberately not claimed
 

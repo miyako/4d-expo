@@ -59,5 +59,5 @@ gh workflow run release.yml --ref main \
 A normal hosted macOS runner is preferred. If macOS jobs stay queued, a
 dedicated temporary self-hosted runner can be registered with the
 `4d-expo-mac` label; remove it and restore the hosted label after the release.
-The 0.1.0 verification run is recorded in
+The published 0.1.0 release and its verification run are recorded in
 [docs/evidence/cli-release-0.1.0.md](evidence/cli-release-0.1.0.md).

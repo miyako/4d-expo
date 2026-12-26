@@ -2,15 +2,17 @@
 
 - Date: 2026-12-26 UTC / 2026-12-27 Asia/Tokyo
 - Repository: `miyako/4d-expo`
-- Workflow run: <https://github.com/miyako/4d-expo/actions/runs/51967072761>
-- Commit: `8a5fb6a05d8799ce88ce3c15e1e60d6572b5ca16`
-- Mode: `workflow_dispatch`, `publish=false`
-- Result: all jobs completed successfully; **no GitHub release or tag was created**
+- Published release: <https://github.com/miyako/4d-expo/releases/tag/v0.1.0>
+- Published at: 2026-12-26T16:13:43Z
+- Workflow run: <https://github.com/miyako/4d-expo/actions/runs/51972761168>
+- Commit: `8cb3233c92ac614301c8a8f868789ad01c2f4cb6`
+- Mode: `workflow_dispatch`, `publish=true`
+- Result: all jobs completed successfully and the release was published
 
 The test, Linux x64/arm64, Windows build, central Windows signing, macOS and
 assemble jobs all passed. The macOS job ran on a temporary self-hosted Mac
 because GitHub-hosted macOS capacity was constrained; that runner was removed
-and the workflow was restored to `macos-15` after the run.
+and the workflow was restored to `macos-15` after the release.
 
 ## macOS
 
@@ -20,7 +22,7 @@ and the workflow was restored to `macos-15` after the run.
   `satisfies its Designated Requirement`.
 - Authority: Developer ID Application, team `Y69CWUC25B`.
 - `notarytool`: `Processing complete`, status `Accepted`, submission
-  `a83e0c00-a85b-43e9-83b0-d568aa929007`.
+  `cc6d95d8-bf15-4ddd-abb0-0f6296528bfa`.
 - Both slices ran: arm64 `4d --version` and `arch -x86_64 4d --version`
   returned `0.1.0`.
 
@@ -28,26 +30,23 @@ and the workflow was restored to `macos-15` after the run.
 
 - Built without OIDC permission, then signed by the pinned central workflow
   `miyako/4d-windows-signing/.github/workflows/sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4`.
-- Signer log: `Successfully signed`; signature verification step passed;
-  signed artifact ID `17918939072`.
+- Signer log: `Successfully signed`; signature verification step passed.
 - Signer subject: `CN=株式会社フォーディー・ジャパン, O=株式会社フォーディー・ジャパン, L=渋谷区, S=Tokyo-to, C=JP`.
 - RFC 3161 timestamp was present.
 - Signed `4d.exe` SHA-256:
-  `e0b546fc658af863ce0a6034e20f5be21889fda69364f19c328d9c219dea7260`.
+  `a58bb1977030b64c9e892baa3ce697cfb904b0231c49a588360adfce7bac9932`.
 - The unsigned build ran `--version` and fixture validation on Windows. The
   final signed executable was verified by the central signer but was not
   separately executed on Windows in this run.
 
-## Release assets (not published)
+## Published release assets
 
 ```text
-686a27cfccb8177f4fb527895732b23db5f7d87433e6d646b4895503d65cbb02  ./4d-cli-0.1.0-linux-arm64.tar.gz
-ad4a74ae55f75fa4dcdc44e9d4000373f7468b42a481b4b0b4d369ba0e4efea2  ./4d-cli-0.1.0-linux-x64.tar.gz
-23a000793fb2a88730e9d9e0b6fd5176aaa5745b5cc92143fff2d3fdb9f7ad70  ./4d-cli-0.1.0-macos-universal.zip
-2f6825d8ecbb6bd1048e8e06232eff89cb5a64e0a28064a77f4da8bd63ab410e  ./4d-cli-0.1.0-windows-x64.zip
+b3e4e615b5b5c3f813ac2d3861ef363c25e7c8bc09d4866aab8c6fa2be11079e  ./4d-cli-0.1.0-linux-arm64.tar.gz
+36dc3cd01382d5692e823b505f8bb3005f2390742dc39278f360a6947bace92c  ./4d-cli-0.1.0-linux-x64.tar.gz
+d9a683817735cbb067f12b842b5d9eae9a0b9408562dfa970774ce4158c93956  ./4d-cli-0.1.0-macos-universal.zip
+98a762c865337812cda2140130f1803a9571a4987d8940b006a4df2d1a2c9a8f  ./4d-cli-0.1.0-windows-x64.zip
 ```
 
-`shasum -a 256 -c SHA256SUMS` passed for all four archives.
-
-To publish the verified version, dispatch the workflow again with
-`publish=true` from `main`.
+`shasum -a 256 -c SHA256SUMS` passed for all four archives downloaded from
+the published release.
