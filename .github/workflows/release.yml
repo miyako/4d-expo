@@ -1,0 +1,333 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to build and release (without a leading v)
+        required: true
+        default: 0.1.0
+        type: string
+      publish:
+        description: Create the GitHub release and tag
+        required: true
+        default: false
+        type: boolean
+      replace_existing_release:
+        description: Replace an existing release and tag for this version
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require a dispatch on main and a matching version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Releases must be dispatched from refs/heads/main" >&2
+            exit 1
+          fi
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const expected = process.env.VERSION;
+          for (const file of ["package.json", "cli/4d/package.json"]) {
+            const actual = JSON.parse(fs.readFileSync(file, "utf8")).version;
+            if (actual !== expected) {
+              throw new Error(`${file} has version ${actual}, requested ${expected}`);
+            }
+          }
+          const source = fs.readFileSync("cli/4d/src/index.ts", "utf8");
+          const match = source.match(/CLI_VERSION\s*=\s*"([^"]+)"/);
+          if (match?.[1] !== expected) {
+            throw new Error(`CLI_VERSION is ${match?.[1] ?? "missing"}, requested ${expected}`);
+          }
+          NODE
+
+  test:
+    needs: authorize
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  macos:
+    needs: [authorize, test]
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build universal standalone CLI
+        run: node scripts/build-cli-binaries.mjs darwin-universal
+      - name: Sign, notarize and package
+        env:
+          APPLE_DEVELOPER_ID_CERTIFICATE: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE }}
+          APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          NOTARYTOOL_APPLE_ID: ${{ secrets.NOTARYTOOL_APPLE_ID }}
+          NOTARYTOOL_TEAM_ID: ${{ secrets.NOTARYTOOL_TEAM_ID }}
+          NOTARYTOOL_PASSWORD: ${{ secrets.NOTARYTOOL_PASSWORD }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          SIGNING_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/4d-expo-signing.XXXXXX")"
+          KEYCHAIN="$SIGNING_DIR/signing.keychain-db"
+          CERT="$SIGNING_DIR/certificate.p12"
+          KEYCHAIN_LIST="$SIGNING_DIR/keychains-before.txt"
+          restore_keychains() {
+            if [ -f "$KEYCHAIN_LIST" ]; then
+              python3 - "$KEYCHAIN_LIST" <<'PY'
+          import shlex, subprocess, sys
+          keychains = [shlex.split(line)[0] for line in open(sys.argv[1]) if line.strip()]
+          if keychains:
+              subprocess.run(["security", "list-keychains", "-d", "user", "-s", *keychains], check=True)
+          PY
+            fi
+          }
+          cleanup() {
+            restore_keychains || true
+            security delete-keychain "$KEYCHAIN" 2>/dev/null || true
+            rm -rf "$SIGNING_DIR"
+          }
+          trap cleanup EXIT
+          security list-keychains -d user > "$KEYCHAIN_LIST"
+          printf '%s' "$APPLE_DEVELOPER_ID_CERTIFICATE" | base64 --decode > "$CERT"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 7200 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$CERT" -P "$APPLE_DEVELOPER_ID_CERTIFICATE_PASSWORD" \
+            -t cert -f pkcs12 -k "$KEYCHAIN" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" \
+            "$HOME/Library/Keychains/login.keychain-db"
+          IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" | \
+            sed -n 's/^[[:space:]]*[0-9]*) \([0-9A-F]\{40\}\) "Developer ID Application:.*/\1/p' | head -1)
+          test -n "$IDENTITY"
+          codesign --remove-signature build/cli-binaries/4d 2>/dev/null || true
+          codesign --force --timestamp --options runtime \
+            --entitlements packaging/macos-entitlements.plist \
+            --keychain "$KEYCHAIN" --sign "$IDENTITY" build/cli-binaries/4d
+          codesign --verify --strict --verbose=2 build/cli-binaries/4d
+          build/cli-binaries/4d --version
+          build/cli-binaries/4d fixtures validate --dir fixtures
+          rm -rf build/macos-package
+          mkdir -p build/macos-package dist
+          cp build/cli-binaries/4d build/macos-package/
+          cp LICENSE README.md build/macos-package/
+          cp build/cli-binaries/NODE-LICENSE.txt build/macos-package/
+          ZIP="$PWD/build/4d-cli-${VERSION}-macos-universal.zip"
+          (cd build/macos-package && zip -qr "$ZIP" .)
+          xcrun notarytool submit "$ZIP" \
+            --apple-id "$NOTARYTOOL_APPLE_ID" \
+            --team-id "$NOTARYTOOL_TEAM_ID" \
+            --password "$NOTARYTOOL_PASSWORD" \
+            --wait --timeout 30m --output-format json | tee build/notarization.json
+          cp "$ZIP" dist/
+      - name: Restore keychains and remove signing material
+        if: always()
+        run: |
+          set -euo pipefail
+          # The signing step's EXIT trap handles this when it runs to completion.
+          if security list-keychains -d user | grep -q '4d-expo-signing'; then
+            echo "temporary signing keychain is still in the search list" >&2
+            exit 1
+          fi
+          security list-keychains -d user | grep -q 'login.keychain-db'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-universal
+          path: dist/4d-cli-*-macos-universal.zip
+          if-no-files-found: error
+
+  windows-build:
+    needs: [authorize, test]
+    runs-on: windows-2022
+    outputs:
+      unsigned-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+      unsigned-artifact-digest: ${{ steps.unsigned.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build standalone CLI
+        run: node scripts/build-cli-binaries.mjs windows-x64
+      - name: Smoke test Windows executable
+        shell: pwsh
+        run: |
+          & .\build\cli-binaries\4d.exe --version
+          & .\build\cli-binaries\4d.exe fixtures validate --dir fixtures
+      - uses: actions/upload-artifact@v4
+        id: unsigned
+        with:
+          name: windows-unsigned-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/cli-binaries/4d.exe
+          if-no-files-found: error
+          retention-days: 2
+
+  sign-windows:
+    needs: windows-build
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: miyako/4d-windows-signing/.github/workflows/sign-windows.yml@64b109de5473650452815bffe045dc2006abfaf4
+    with:
+      unsigned-artifact-id: ${{ needs.windows-build.outputs.unsigned-artifact-id }}
+      unsigned-artifact-digest: ${{ needs.windows-build.outputs.unsigned-artifact-digest }}
+
+  linux:
+    needs: [authorize, test]
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build standalone CLI
+        run: node scripts/build-cli-binaries.mjs linux-${{ matrix.arch }}
+      - name: Smoke test x64 executable
+        if: matrix.arch == 'x64'
+        run: |
+          set -euo pipefail
+          build/cli-binaries/4d --version
+          build/cli-binaries/4d fixtures validate --dir fixtures
+      - name: Package
+        env:
+          VERSION: ${{ inputs.version }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          rm -rf build/linux-package
+          mkdir -p build/linux-package dist
+          cp build/cli-binaries/4d build/linux-package/
+          cp LICENSE README.md build/linux-package/
+          cp build/cli-binaries/NODE-LICENSE.txt build/linux-package/
+          tar -czf "dist/4d-cli-${VERSION}-linux-${ARCH}.tar.gz" -C build/linux-package .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-${{ matrix.arch }}
+          path: dist/4d-cli-*-linux-${{ matrix.arch }}.tar.gz
+          if-no-files-found: error
+
+  assemble:
+    needs: [authorize, test, macos, linux, windows-build, sign-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-macos-universal
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-linux-x64
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-linux-arm64
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.sign-windows.outputs.signed-artifact-id }}
+          path: signed-windows
+      - name: Package signed Windows executable
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          rm -rf windows-package
+          mkdir -p windows-package
+          test -f signed-windows/signed/4d.exe
+          cp signed-windows/signed/4d.exe windows-package/
+          cp LICENSE README.md windows-package/
+          cp third-party/nodejs/LICENSE windows-package/NODE-LICENSE.txt
+          mkdir -p release-assets
+          (cd windows-package && zip -qr "../release-assets/4d-cli-${VERSION}-windows-x64.zip" .)
+      - name: Checksums
+        run: |
+          set -euo pipefail
+          cd release-assets
+          find . -maxdepth 1 -type f -name '4d-cli-*' -print0 |
+            sort -z | xargs -0 sha256sum > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: release-assets/*
+          if-no-files-found: error
+      - name: Publish release
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          REPLACE_EXISTING: ${{ inputs.replace_existing_release }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          if [ "$REPLACE_EXISTING" = "true" ]; then
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release delete "$TAG" --yes --cleanup-tag
+            elif git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+              git push origin ":refs/tags/$TAG"
+            fi
+          fi
+          cat > release-notes.md <<EOF
+          Standalone 4d CLI release for Windows x64, universal macOS and Linux.
+
+          - Windows: Authenticode signed through the central miyako/4d-windows-signing service.
+          - macOS: Developer ID signed, hardened runtime, notarized with Apple's notary service.
+          - Linux: x64 and arm64 executables.
+          - SHA256SUMS covers every archive.
+
+          The SDK source and npm packages are in this repository. See docs/release.md.
+          EOF
+          gh release create "$TAG" release-assets/* \
+            --title "4D Expo SDK $VERSION" \
+            --notes-file release-notes.md

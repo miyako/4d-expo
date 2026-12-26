@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "./args.js";
 import { CliError, ExitCode, exitCodeForError, safeErrorMessage } from "./errors.js";
 import { runCatalogPull } from "./commands/catalog.js";
@@ -74,17 +73,3 @@ export async function main(argv: readonly string[]): Promise<number> {
   }
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
-
-if (invokedDirectly) {
-  main(process.argv.slice(2)).then(
-    (code) => {
-      process.exitCode = code;
-    },
-    (error) => {
-      process.stderr.write(`fatal: ${safeErrorMessage(error)}\n`);
-      process.exitCode = ExitCode.General;
-    },
-  );
-}

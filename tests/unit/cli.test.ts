@@ -9,7 +9,7 @@ import { startFakeFourDServer } from "../helpers/fake-fourd-server.js";
 
 const execFileAsync = promisify(execFile);
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const cli = path.join(root, "cli/4d/dist/index.js");
+const cli = path.join(root, "cli/4d/dist/bin.js");
 const tempDirs: string[] = [];
 
 async function runCli(

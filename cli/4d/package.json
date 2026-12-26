@@ -4,13 +4,13 @@
   "description": "4d developer CLI for catalog, codegen, doctor, fixtures and compatibility reports",
   "type": "module",
   "bin": {
-    "4d": "./dist/index.js"
+    "4d": "./dist/bin.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": ["dist"],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node ../../scripts/copy-cli-schemas.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

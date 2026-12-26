@@ -1,10 +1,11 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
+import * as Ajv2020Module from "ajv/dist/2020.js";
+import * as AddFormatsModule from "ajv-formats";
 import { stringFlag, type ParsedArgs } from "../args.js";
 import { CliError, ExitCode } from "../errors.js";
+import { readContractSchema } from "../schema.js";
 
 interface ValidationIssue {
   file: string;
@@ -26,9 +27,6 @@ async function collectFiles(dir: string): Promise<string[]> {
   return out.sort();
 }
 
-function schemaPath(name: string): string {
-  return fileURLToPath(new URL(`../../../../contracts/json-schema/${name}`, import.meta.url));
-}
 
 export async function runFixturesValidate(args: ParsedArgs): Promise<number> {
   const dir = stringFlag(args.flags, "dir", true)!;
@@ -40,16 +38,20 @@ export async function runFixturesValidate(args: ParsedArgs): Promise<number> {
     throw new CliError(`Unable to read fixture directory: ${(error as Error).message}`, ExitCode.Filesystem);
   }
 
-  const require = createRequire(import.meta.url);
-  const Ajv2020 = require("ajv/dist/2020.js") as new (options: Record<string, unknown>) => {
-    compile(schema: unknown): ((data: unknown) => boolean) & { errors?: Array<{ instancePath?: string; message?: string }> | null };
+  type AjvInstance = {
+    compile(schema: unknown): ((data: unknown) => boolean) & {
+      errors?: Array<{ instancePath?: string; message?: string }> | null;
+    };
   };
-  const addFormats = require("ajv-formats") as (ajv: unknown) => void;
+  type AjvConstructor = new (options: Record<string, unknown>) => AjvInstance;
+  type AddFormats = (ajv: unknown) => void;
+  const Ajv2020 = (Ajv2020Module as unknown as { default: AjvConstructor }).default;
+  const addFormats = (AddFormatsModule as unknown as { default: AddFormats }).default;
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   addFormats(ajv);
 
-  const catalogSchema = JSON.parse(await readFile(schemaPath("catalog-fixture.schema.json"), "utf8"));
-  const httpSchema = JSON.parse(await readFile(schemaPath("http-fixture.schema.json"), "utf8"));
+  const catalogSchema = JSON.parse(await readContractSchema("catalog-fixture.schema.json"));
+  const httpSchema = JSON.parse(await readContractSchema("http-fixture.schema.json"));
   const validateCatalog = ajv.compile(catalogSchema);
   const validateHttp = ajv.compile(httpSchema);
 

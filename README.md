@@ -193,6 +193,20 @@ Commands exit with a stable code (0 success, 2 arguments, 3 network,
 Run `pnpm 4d fixtures validate --dir fixtures` to validate schema versions,
 contained `bodyFile` paths and body hashes.
 
+## Downloadable CLI
+
+Versioned GitHub Releases include standalone `4d` executables:
+
+- Windows x64: `4d-cli-<version>-windows-x64.zip`
+- macOS universal: `4d-cli-<version>-macos-universal.zip`
+- Linux x64 and arm64: `4d-cli-<version>-linux-<arch>.tar.gz`
+
+The executables embed Node.js 26.13.1 and its license; users do not need a
+separate Node.js installation. Windows artifacts are signed through the central
+`miyako/4d-windows-signing` service. macOS artifacts are Developer ID signed
+and notarized with Apple's notary service. See
+[docs/release.md](docs/release.md) for build and verification details.
+
 ## What is deliberately not claimed
 
 - Universal 4D compatibility. The live evidence covers only the named local

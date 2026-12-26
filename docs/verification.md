@@ -13,7 +13,7 @@ iOS/Android device was available.
 | `pnpm build` | All packages plus the Expo example TypeScript check completed |
 | `pnpm typecheck` | All workspace projects passed |
 | `pnpm test` | 10 test files, 80 tests passed (unit, protocol replay, local HTTP integration, CLI) |
-| `node cli/4d/dist/index.js fixtures validate --dir fixtures` | `fixtures ok: 1 catalog file(s), 12 HTTP request(s)` |
+| `node cli/4d/dist/bin.js fixtures validate --dir fixtures` | `fixtures ok: 1 catalog file(s), 12 HTTP request(s)` |
 | `npx expo config --type public --json` (example app) | Valid public config, Expo SDK 58.0.0 |
 | `npx expo export --platform android` | Android JS bundle exported (692 modules) |
 | `npx expo export --platform ios` | iOS JS bundle exported (694 modules) |
