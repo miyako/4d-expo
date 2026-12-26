@@ -34,5 +34,17 @@ if (certificateOffset + certificateSize > data.length) {
 // no certificate table while keeping the appended SEA payload untouched.
 data.writeUInt32LE(0, securityDirectoryOffset);
 data.writeUInt32LE(0, securityDirectoryOffset + 4);
+
+// Keep the PE checksum consistent with the appended SEA payload.
+const checksumOffset = optionalOffset + 64;
+data.writeUInt32LE(0, checksumOffset);
+let checksum = 0;
+for (let offset = 0; offset < data.length; offset += 2) {
+  const word = offset + 1 < data.length ? data.readUInt16LE(offset) : data[offset];
+  checksum = (checksum + word) & 0xffff;
+  checksum = (checksum & 0xffff) + (checksum >> 16);
+}
+checksum = ((checksum & 0xffff) + (checksum >> 16) + data.length) >>> 0;
+data.writeUInt32LE(checksum, checksumOffset);
 writeFileSync(file, data);
-console.log(`${file}: cleared certificate table entry (${certificateSize} bytes)`);
+console.log(`${file}: cleared certificate table entry (${certificateSize} bytes) and updated the PE checksum`);
