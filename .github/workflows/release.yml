@@ -75,7 +75,7 @@ jobs:
 
   macos:
     needs: [authorize, test]
-    runs-on: macos-15
+    runs-on: [self-hosted, 4d-expo-mac]
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
