@@ -75,9 +75,12 @@ Observed, SDK-mediated results:
   `pullMobileChanges` returned the documented empty page; this is not a durable
   offline-sync implementation.
 - Entity-set open/page used
-  `/rest/Employees/$entityset/<id>`. The installed build rejected the newer
-  `POST /rest/Employees/$entityset/$release` with 404, so the SDK's legacy
-  `GET ...?$method=release` fallback was used and succeeded.
+  `/rest/Employees/$entityset/<id>`. The SDK's release call targets the global
+  `POST /rest/$entityset/$release` endpoint and falls back to the legacy
+  `GET /rest/<DataClass>/$entityset/<id>?$method=release` when that endpoint is
+  absent. The recorded probe succeeded through the legacy fallback; its earlier
+  `POST /rest/Employees/$entityset/$release` attempt was an invalid
+  class-scoped URL, not a test of the global endpoint.
 - A raw PNG upload returned an ID. Assigning `{ ID: "<id>" }` to the Employee
   `photo` field and downloading with `$imageformat=best` returned the original
   68-byte, 1x1 PNG. 4D returns an HTML page with HTTP 200 if the client sends
@@ -129,9 +132,10 @@ Observed, SDK-mediated results:
 
 - The running 4D Server 21.2 instance accepted the probe's concurrent admin and
   staff sessions. No single-user session cap was involved in this run.
-- This 21.2 Server build also rejects `POST /rest/Employees/$entityset/$release`
-  with 404, so the SDK's documented legacy `GET ...?$method=release` fallback
-  was exercised and succeeded.
+- The probe's invalid class-scoped `POST /rest/Employees/$entityset/$release`
+  returned 404. The corrected global `POST /rest/$entityset/$release` endpoint
+  has not yet been re-exercised against this live server; the release operation
+  itself succeeded through the legacy fallback.
 - Token and credential values used here are disposable test data and are not
   production secrets.
 

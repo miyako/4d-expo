@@ -66,13 +66,13 @@ export class DefaultEntitySet<T extends object> implements EntitySet<T> {
   async release(): Promise<void> {
     if (this.released) return;
     // Current 4D releases cached entity sets with POST
-    // /<dataclass>/$entityset/$release and a body of set identifiers. Older
-    // 21.x servers still accept (and only accept) the legacy GET
+    // /$entityset/$release and a body of set identifiers. Older 21.x servers
+    // still accept (and only accept) the legacy GET
     // /<dataclass>/$entityset/{id}?$method=release. Fall back to the legacy
     // form only when the server says the new endpoint does not exist.
     const operation = `entitySet.release:${this.dataClass}:${this.entitySetId()}`;
     try {
-      await this.requester.request<unknown>("POST", this.requester.uri.entitySetRelease(this.dataClass), {
+      await this.requester.request<unknown>("POST", this.requester.uri.entitySetRelease(), {
         body: [this.entitySetId()],
         operation,
       });

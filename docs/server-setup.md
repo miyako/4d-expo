@@ -151,11 +151,14 @@ Use the class-scoped path:
 /rest/Employees/$entityset/<entity-set-id>
 ```
 
-On the tested 4D Server 21.2 build, the newer documented
-`POST /rest/Employees/$entityset/$release` with an array body returned 404. The
-legacy `GET /rest/Employees/$entityset/<id>?$method=release` worked. The SDK
-tries the newer endpoint and falls back to the legacy form when it receives
-`not-found`. Check which form your build accepts.
+The newer documented endpoint is global:
+`POST /rest/$entityset/$release` with an array of entity-set IDs. The SDK tries
+this endpoint and falls back to the legacy
+`GET /rest/Employees/$entityset/<id>?$method=release` form when it receives
+`not-found`. The recorded 21.2 probe used the legacy fallback; its earlier
+`POST /rest/Employees/$entityset/$release` attempt was an invalid
+class-scoped URL and its 404 was not a test of the global endpoint. Check which
+form your build accepts.
 
 ## 7. Media
 

@@ -151,7 +151,7 @@
         "tests/integration/fake-server.test.ts",
         "scripts/probe-real-fourd.mjs"
       ],
-      "notes": "Open and page verified with the class-scoped /rest/<DataClass>/$entityset/<id> URL. This 21.2 build rejects POST /$entityset/$release (404); the SDK falls back to legacy GET ?$method=release, which succeeds."
+      "notes": "Open and page verified with the class-scoped /rest/<DataClass>/$entityset/<id> URL. Entity-set release uses the global POST /rest/$entityset/$release endpoint and falls back to legacy GET ?$method=release. The live 21.2 probe succeeded through the fallback; the corrected global endpoint has not been re-exercised."
     },
     {
       "id": "auth.force-login",

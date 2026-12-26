@@ -148,8 +148,8 @@ export class RestUriBuilder {
     return this.segmentPath(name, "$entityset", id);
   }
 
-  entitySetRelease(name: string): string {
-    return this.segmentPath(name, "$entityset", "$release");
+  entitySetRelease(): string {
+    return this.segmentPath("$entityset", "$release");
   }
 
   singleton(name: string): string {

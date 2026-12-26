@@ -239,7 +239,7 @@ export async function startFakeFourDServer(): Promise<FakeFourDServer> {
       return;
     }
 
-    if (path === "/rest/Employees/$entityset/$release" && method === "POST") {
+    if (path === "/rest/$entityset/$release" && method === "POST") {
       if (!hasSession) {
         send(response, 401, errorBody(401, "Authentication required"));
         return;

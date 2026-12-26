@@ -59,8 +59,8 @@
     {
       "id": "entity-set-release",
       "builder": { "baseUrl": "https://example.4d.com", "restPath": "/rest" },
-      "call": { "method": "entitySetRelease", "args": ["Employees"] },
-      "expected": "https://example.4d.com/rest/Employees/$entityset/$release"
+      "call": { "method": "entitySetRelease", "args": [] },
+      "expected": "https://example.4d.com/rest/$entityset/$release"
     },
     {
       "id": "singleton",

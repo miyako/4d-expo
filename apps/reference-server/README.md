@@ -86,8 +86,10 @@ Details and limits are in
 [the server setup guide](../../docs/server-setup.md) and
 [the verification record](../../docs/verification.md). In particular:
 
-- The new `$entityset/$release` endpoint returned 404 on this build; the SDK
-  falls back to the legacy `?$method=release` form.
+- The SDK's release call targets the global `POST /rest/$entityset/$release`
+  endpoint and falls back to the legacy `?$method=release` form. The recorded
+  probe exercised the fallback; an earlier probe attempt used an invalid
+  class-scoped release URL.
 - 4D Server 19.8 could not start its HTTP listener on macOS Golden Gate; the
   verified deployment is the 21.2 Server build named above.
 - The pull function returns an empty starter page; it is not a delta sync.
