@@ -297,8 +297,9 @@ jobs:
           set -euo pipefail
           rm -rf windows-package
           mkdir -p windows-package
-          test -f signed-windows/signed/4d.exe
-          cp signed-windows/signed/4d.exe windows-package/
+          SIGNED_EXE=$(find signed-windows -type f -path '*/signed/4d.exe' -print -quit)
+          test -n "$SIGNED_EXE"
+          cp "$SIGNED_EXE" windows-package/4d.exe
           cp LICENSE README.md windows-package/
           cp third-party/nodejs/LICENSE windows-package/NODE-LICENSE.txt
           mkdir -p release-assets
