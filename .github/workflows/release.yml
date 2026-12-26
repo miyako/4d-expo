@@ -195,19 +195,15 @@ jobs:
         run: |
           & .\build\cli-binaries\4d.exe --version
           & .\build\cli-binaries\4d.exe fixtures validate --dir fixtures
-      - name: Remove inherited Node.js signature
+      - name: Clear inherited Node.js certificate table
         shell: pwsh
         run: |
-          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" `
-            -Filter signtool.exe -Recurse -ErrorAction SilentlyContinue |
-            Where-Object { $_.FullName -like '*\x64\signtool.exe' } |
-            Sort-Object FullName -Descending | Select-Object -First 1
-          if (-not $signtool) { throw 'signtool.exe not found' }
-          & $signtool.FullName remove /s .\build\cli-binaries\4d.exe
+          node .\scripts\clear-pe-certificate-entry.mjs .\build\cli-binaries\4d.exe
           $signature = Get-AuthenticodeSignature .\build\cli-binaries\4d.exe
           if ($signature.Status -ne 'NotSigned') {
-            throw "Expected an unsigned executable after removing the inherited signature, got $($signature.Status)"
+            throw "Expected an unsigned executable after clearing the inherited certificate table, got $($signature.Status)"
           }
+          & .\build\cli-binaries\4d.exe --version
       - uses: actions/upload-artifact@v4
         id: unsigned
         with:
